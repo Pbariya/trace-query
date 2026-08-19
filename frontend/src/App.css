@@ -1,0 +1,647 @@
+/* GLOBAL RESET & STATIC FIT */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden; /* Page is completely static */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.app-viewport {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* COMPACT SIDEBAR (Fixed Width) */
+.sidebar {
+  width: 220px;
+  height: 100%;
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  box-sizing: border-box;
+}
+
+/* 1. LOGO */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #edf2f7;
+  cursor: pointer;
+}
+
+.logo-img {
+  width: 32px;
+  height: 32px;
+  display: none; /* Shows when image path is added */
+}
+
+.logo-text {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+}
+
+/* COMPACT NAV MENU */
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #4a5568;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+  background-color: #edf2f7;
+}
+
+.nav-item.active {
+  background-color: #e2e8f0;
+  color: #1a202c;
+  font-weight: 600;
+}
+
+/* PROFILE SECTION AT BOTTOM */
+.sidebar-profile {
+  border-top: 1px solid #edf2f7;
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Main Title "About Company" color */
+.company-page h1 {
+  color: #94989e; /* Change this to your preferred color */
+}
+
+/* Subtitle under title */
+.company-subtitle {
+  color: #4a5568; /* Change this to your preferred color */
+}
+
+/* Inside Card Heading "Trace Query Systems" */
+.company-card h3 {
+  color: #687685; /* Change this to your preferred color */
+}
+
+/* Text inside the company card */
+.company-card p {
+  color: #7d8490; /* Change this to your preferred color */
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #cbd5e0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.username {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.profile-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-action {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8rem;
+  color: #718096;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.profile-action:hover, .profile-action.active {
+  background-color: #edf2f7;
+  color: #2d3748;
+}
+
+.profile-action.logout {
+  color: #e53e3e;
+}
+
+/* RIGHT MAIN WORKSPACE */
+.main-workspace {
+  flex: 1;
+  height: 100%;
+  padding: 2rem;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.page-view {
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card {
+  background-color: #ffffff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.action-btn {
+  padding: 0.6rem 1.2rem;
+  color: #33373c;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
+  background-color: #ffffff;
+  cursor: pointer;
+  /* align-self: flex-start; */
+}
+/* Upload tab CSS */
+
+.upload-dropzone {
+  border: 2px dashed #cbd5e0;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+}
+
+.upload-instructions{
+  color: #606c7e;
+}
+
+/* SYSTEM MODAL DIALOG (WORD / EXCEL STYLE) */
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.35); /* Subtle dark overlay */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+}
+
+.system-dialog-card {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  animation: modalFadeIn 0.15s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dialog-header {
+  background-color: #f8fafc;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dialog-icon {
+  font-size: 1.1rem;
+}
+
+.dialog-app-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.dialog-body {
+  padding: 1.25rem 1rem;
+}
+
+.dialog-message {
+  font-size: 0.9rem;
+  color: #1e293b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.dialog-footer {
+  background-color: #f8fafc;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dialog-footer .dialog-btn {
+  min-width: 80px;
+  padding: 0.4rem 1rem;
+}
+
+.chat-input-bar {
+  height: 100px;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chat-input-bar input {
+  flex: 1;
+  padding: 0.6rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+}
+
+/* AI BOT PAGE STYLES (Modern Embedded Input Bar) */
+
+/* Fixed-height Chat Container */
+.chat-box {
+  height: calc(100vh - 180px); /* Keeps the chat box fitted strictly inside screen */
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+/* Scrollable Messages Area (Pushes older messages upwards) */
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-right: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+/* Chat Message Bubbles */
+.chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.bot-icon {
+  font-size: 1.2rem;
+}
+
+.msg-bubble {
+  background-color: #f1f5f9;
+  color: #26282c;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  max-width: 80%;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* EMBEDDED INPUT BAR CONTAINER (Sticks to bottom) */
+.chat-input-wrapper {
+  display: flex;
+  align-items: flex-end; /* Aligns buttons to the bottom as textarea grows */
+  gap: 0.5rem;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 13px;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chat-input-wrapper:focus-within {
+  border-color: #5b6065;
+  box-shadow: 0 0 0 3px rgba(41, 43, 46, 0.15);
+  background-color: #ffffff;
+}
+
+/* Textarea inside the bar */
+.chat-textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  resize: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: #0f172a;
+  height: 32px; /* Starting height */
+  max-height: 120px; /* Limits growth so it doesn't cover the whole screen */
+  line-height: 1.4;
+  padding: 0.2rem 0;
+  overflow-y: auto; /* Adds scrollbar if text exceeds 120px */
+  field-sizing: content; /* Modern browser auto-grow support */
+}
+
+/* Left Option Button (Inside bar) */
+.input-option-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+
+.input-option-btn:hover {
+  color: #1e293b;
+}
+
+/* Right Send Button (Inside bar) */
+.send-btn {
+  background-color: #3d4455;
+  color: #ffffff;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%; /* Circle send button */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.send-btn:hover {
+  background-color: #797e8b;
+}
+
+.send-btn:active {
+  transform: scale(0.95);
+}
+
+/* SAVE QUERY PROMPT (GREY & WHITE ONLY) */
+
+.save-prompt-card {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 280px;
+}
+
+.prompt-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.prompt-options {
+  display: flex;
+  align-items: center;
+}
+
+.prompt-select {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background-color: #f9fafb;
+  color: #111827;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.prompt-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.prompt-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.prompt-btn.confirm {
+  background-color: #374151;
+  color: #ffffff;
+  border: 1px solid #374151;
+}
+
+.prompt-btn.confirm:hover {
+  background-color: #111827;
+}
+
+.prompt-btn.cancel {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.prompt-btn.cancel:hover {
+  background-color: #f3f4f6;
+}
+
+.file-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* SYSTEM SAVE DIALOG (GREY & WHITE ONLY) */
+
+.system-save-dialog {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 450px;
+  box-shadow: 0 2px 6px rgba(128, 127, 127, 0.05);
+}
+
+.dialog-title {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #111827;
+  margin: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.dialog-btn {
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* "Save" Button */
+.dialog-btn.primary {
+  background-color: #1f2937;
+  color: #ffffff;
+  border: 1px solid #1f2937;
+}
+
+.dialog-btn.primary:hover {
+  background-color: #111827;
+}
+
+/* "Don't Save" Button */
+.dialog-btn.secondary {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.dialog-btn.secondary:hover {
+  background-color: #f3f4f6;
+}
+
+.upload-status {
+  font-size: 0.85rem;
+  color: #2563eb;
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+/* VIEW FILES TABLE STYLES */
+
+.table-card {
+  padding: 0; /* Let the table fill the card edge-to-edge */
+  overflow: hidden;
+}
+
+.files-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.files-table thead {
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.files-table th {
+  padding: 0.85rem 1.25rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.files-table td {
+  padding: 0rem 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.files-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Column Specific Styles */
+.file-name-cell {
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 400;
+}
+
+.file-icon {
+  font-size: 1.1rem;
+}
+
+.file-date-cell {
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.file-query-cell {
+  color: #1e293b;
+}
+
+.query-text {
+  background-color: #f1f5f9;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  display: inline-block;
+  font-size: 0.85rem;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+.no-query-text {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
