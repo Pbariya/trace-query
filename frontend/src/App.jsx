@@ -16,12 +16,35 @@ export default function App() {
       .catch(() => setBackendStatus("Error: Could not connect to backend"));
   }, []);
 
-  // Function to fetch files from backend
+  // // Function to fetch files from backend
+  // const fetchFiles = () => {
+  //   fetch('http://127.0.0.1:8000/files')
+  //     .then((res) => res.json())
+  //     .then((data) => setFiles(data))
+  //     .catch((err) => console.error("Error fetching files:", err));
+  // };
+  // Function to fetch files safely from backend
   const fetchFiles = () => {
     fetch('http://127.0.0.1:8000/files')
-      .then((res) => res.json())
-      .then((data) => setFiles(data))
-      .catch((err) => console.error("Error fetching files:", err));
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Server status: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((data) => {
+        // Ensure data is an array before setting state
+        if (Array.isArray(data)) {
+          setFiles(data);
+        } else {
+          console.error("Expected array from backend but got:", data);
+          setFiles([]);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching files:", err);
+        setFiles([]); // Fallback to empty array on error
+      });
   };
 
   // Fetch files when component mounts or when navigating to view-files
@@ -143,8 +166,6 @@ function HomePage({ backendStatus }) {
 function UploadPage({ onUploadSuccess }) {
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
-  
-  // State to control the custom Word/Excel style warning dialog
   const [showWarningModal, setShowWarningModal] = useState(false);
   
   const fileInputRef = useRef(null);
@@ -155,21 +176,19 @@ function UploadPage({ onUploadSuccess }) {
     const selectedFiles = Array.from(event.target.files || []);
     if (selectedFiles.length === 0) return;
 
-    // 1. Check for invalid file extensions
+    // Check invalid file extensions
     const hasInvalidFile = selectedFiles.some((file) => {
       const ext = '.' + file.name.split('.').pop().toLowerCase();
       return !ALLOWED_EXTENSIONS.includes(ext);
     });
 
-    // 2. If invalid file found, open Word/Excel style system modal
     if (hasInvalidFile) {
-      setShowWarningModal(true); // Opens custom dialog
-      event.target.value = '';   // Reset input selection
+      setShowWarningModal(true);
+      event.target.value = '';
       setUploadMessage('');
       return;
     }
 
-    // 3. Proceed with upload if all files are valid
     const formData = new FormData();
     selectedFiles.forEach((file) => formData.append('files', file));
 
@@ -186,10 +205,11 @@ function UploadPage({ onUploadSuccess }) {
 
       if (response.ok) {
         setUploadMessage(`Success: ${data.message}`);
+        // Fetch files immediately after successful upload
         if (onUploadSuccess) onUploadSuccess();
       } else {
-        setShowWarningModal(true);
-        setUploadMessage('');
+        console.error("Upload error response:", data);
+        setUploadMessage(`Upload failed: ${data.detail || 'Server error'}`);
       }
     } catch (error) {
       console.error('Upload Error:', error);
@@ -231,13 +251,12 @@ function UploadPage({ onUploadSuccess }) {
         <p className="upload-instructions">Supported formats: .pdf, .docx, .html, .csv, .xlsx, .txt</p>
       </div>
 
-      {/* WORD / EXCEL STYLE SYSTEM WARNING DIALOG */}
       {showWarningModal && (
         <div className="modal-backdrop">
           <div className="system-dialog-card">
             <div className="dialog-header">
               <span className="dialog-icon">⚠️</span>
-              <span className="dialog-app-name">Trace Query - Change Format/File</span>
+              <span className="dialog-app-name">Trace Query - Invalid File Format</span>
             </div>
             
             <div className="dialog-body">
@@ -369,11 +388,60 @@ function AIBotPage({ onSaveQuery }) {
   );
 }
 
+// function ViewFilesPage({ files = [] }) {
+//   return (
+//     <section className="page-view view-files-page company-page">
+//       <h1>File Library</h1>
+//       <p>Manage uploaded files and view your last saved queries.</p>
+
+//       <div className="card table-card">
+//         <table className="files-table">
+//           <thead>
+//             <tr>
+//               <th>Name</th>
+//               <th>Date Uploaded</th>
+//               <th>Asked Query</th>
+//             </tr>
+//           </thead>
+//           <tbody>
+//             {files.length === 0 ? (
+//               <tr>
+//                 <td colSpan="3" style={{ textAlign: 'center', color: '#94a3b8' }}>
+//                   No uploaded files found. Go to the Upload tab to add files.
+//                 </td>
+//               </tr>
+//             ) : (
+//               files.map((file) => (
+//                 <tr key={file.id}>
+//                   <td className="file-name-cell">
+//                     <span className="file-name-text">{file.name}</span>
+//                   </td>
+//                   <td className="file-date-cell">{file.date}</td>
+//                   <td className="file-query-cell">
+//                     {file.lastQuery && file.lastQuery !== "No query saved yet" ? (
+//                       <span className="query-text">{file.lastQuery}</span>
+//                     ) : (
+//                       <span className="no-query-text">No saved query</span>
+//                     )}
+//                   </td>
+//                 </tr>
+//               ))
+//             )}
+//           </tbody>
+//         </table>
+//       </div>
+//     </section>
+//   );
+// }
+
 function ViewFilesPage({ files = [] }) {
+  // Ensure fileList is always an array
+  const safeFiles = Array.isArray(files) ? files : [];
+
   return (
     <section className="page-view view-files-page company-page">
       <h1>File Library</h1>
-      <p>Manage uploaded files and view your last saved queries.</p>
+      <p className="company-subtitle">Manage uploaded files and view your last saved queries.</p>
 
       <div className="card table-card">
         <table className="files-table">
@@ -385,15 +453,15 @@ function ViewFilesPage({ files = [] }) {
             </tr>
           </thead>
           <tbody>
-            {files.length === 0 ? (
+            {safeFiles.length === 0 ? (
               <tr>
-                <td colSpan="3" style={{ textAlign: 'center', color: '#94a3b8' }}>
+                <td colSpan="3" style={{ textAlign: 'center', color: '#94a3b8', padding: '2rem' }}>
                   No uploaded files found. Go to the Upload tab to add files.
                 </td>
               </tr>
             ) : (
-              files.map((file) => (
-                <tr key={file.id}>
+              safeFiles.map((file, index) => (
+                <tr key={file.id || index}>
                   <td className="file-name-cell">
                     <span className="file-name-text">{file.name}</span>
                   </td>

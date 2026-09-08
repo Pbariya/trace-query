@@ -1,5 +1,4 @@
 import os
-import shutil
 from datetime import datetime
 from typing import List
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -9,18 +8,19 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],  # Allows requests from frontend
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-UPLOAD_DIR = "./uploaded_files"
+# Fix Path: Always creates 'uploaded_files' in the exact same folder as main.py
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploaded_files")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".html", ".csv", ".xlsx", ".txt"}
 
-# In-memory store for saved queries per file
 saved_queries = {}
 
 @app.get("/")
@@ -32,13 +32,13 @@ def home():
 async def upload_files(files: List[UploadFile] = File(...)):
     """Handles multiple file uploads and saves them to local disk."""
     
-    # 1. Validate extension of ALL incoming files
+    # 1. Validate file extension
     for file in files:
         ext = os.path.splitext(file.filename)[1].lower()
         if ext not in ALLOWED_EXTENSIONS:
             raise HTTPException(
                 status_code=400,
-                detail="Please choose files from .pdf, .docx, .html, .csv, .xlsx, .txt format only"
+                detail=f"Invalid format for '{file.filename}'. Only .pdf, .docx, .html, .csv, .xlsx, .txt allowed."
             )
 
     # 2. Save valid files
@@ -46,8 +46,10 @@ async def upload_files(files: List[UploadFile] = File(...)):
     for file in files:
         file_path = os.path.join(UPLOAD_DIR, file.filename)
         
+        # Read contents asynchronously and write to disk
+        contents = await file.read()
         with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+            buffer.write(contents)
 
         uploaded_records.append({"name": file.filename})
 
@@ -59,23 +61,18 @@ async def upload_files(files: List[UploadFile] = File(...)):
 
 @app.get("/files")
 def get_files():
-    """Scans the physical uploaded_files folder on disk and returns all files."""
+    """Scans physical uploaded_files folder on disk and returns all files."""
     file_list = []
     
     if os.path.exists(UPLOAD_DIR):
-        # Scan all physical files in the folder
         filenames = os.listdir(UPLOAD_DIR)
         
         for idx, filename in enumerate(filenames, start=1):
             file_path = os.path.join(UPLOAD_DIR, filename)
             
-            # Skip directories if any, process files only
             if os.path.isfile(file_path):
-                # Get actual file creation/modified timestamp from disk
                 mtime = os.path.getmtime(file_path)
                 formatted_date = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M")
-                
-                # Fetch query if saved previously, else default
                 query = saved_queries.get(filename, "No query saved yet")
 
                 file_list.append({
